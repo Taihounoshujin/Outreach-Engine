@@ -29,7 +29,7 @@ export function RegisterPage() {
         // Field-level messages from @Valid, e.g. "password: size must be ≥ 8"
         setDetails(err.details);
       } else {
-        setError('Something went wrong. Please try again.');
+        setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
       }
     } finally {
       setSubmitting(false);

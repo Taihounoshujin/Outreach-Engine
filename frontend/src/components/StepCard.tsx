@@ -19,7 +19,7 @@ export function StepCard({ step }: { step: SequenceStepResponse }) {
           Step {step.stepOrder} · {timingLabel(step)}
         </div>
         <div className="step-subject">{step.subjectTemplate}</div>
-        {/* Plain-text preview only — see lib/text.ts for why. */}
+        {/* lib/text.ts */}
         <p className="step-body muted">{truncate(htmlToPlainText(step.bodyTemplate), 220)}</p>
       </div>
     </li>

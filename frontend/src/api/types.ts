@@ -1,6 +1,3 @@
-// Shapes of the backend's JSON. Keep these in sync with the Java DTOs —
-// check field names against Swagger if a response comes back undefined.
-
 export interface UserResponse {
   id: string;
   email: string;
@@ -23,8 +20,6 @@ export interface RegisterRequest {
   password: string;
   displayName: string;
 }
-
-/** The body GlobalExceptionHandler returns for every error. */
 export interface ApiErrorBody {
   timestamp: string;
   status: number;
@@ -33,8 +28,6 @@ export interface ApiErrorBody {
   path: string;
   details?: string[] | null;
 }
-
-// ---- campaigns ----
 
 export type CampaignStatus = 'DRAFT' | 'RUNNING' | 'PAUSED' | 'ARCHIVED';
 
@@ -46,7 +39,7 @@ export interface CampaignResponse {
   fromEmail: string;
   dailyCap: number;
   timeZone: string;
-  createdAt: string; // ISO-8601 instant from the backend
+  createdAt: string; 
 }
 
 export interface CreateCampaignRequest {
@@ -56,8 +49,6 @@ export interface CreateCampaignRequest {
   dailyCap?: number;
   timeZone?: string;
 }
-
-// ---- sequence steps ----
 
 export interface SequenceStepResponse {
   id: string;
@@ -72,4 +63,36 @@ export interface CreateSequenceStepRequest {
   delayDays: number;
   subjectTemplate: string;
   bodyTemplate: string;
+}
+
+export type LeadSource = 'MANUAL' | 'CSV_IMPORT' | 'PLACES_API' | 'ENRICHMENT_API';
+
+export interface LeadResponse {
+  id: string;
+  email: string;
+  contactName: string | null;
+  companyName: string | null;
+  website: string | null;
+  industry: string | null;
+  city: string | null;
+  region: string | null;
+  source: LeadSource;
+  createdAt: string;
+}
+
+export interface CreateLeadRequest {
+  email: string;
+  contactName?: string;
+  companyName?: string;
+  website?: string;
+  industry?: string;
+  city?: string;
+  region?: string;
+}
+export interface Page<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  number: number; 
+  size: number;
 }

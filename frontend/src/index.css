@@ -33,7 +33,7 @@
 body { margin: 0; min-height: 100vh; background: var(--bg); }
 h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
 
-/* ---- auth pages ---- */
+/* auth pages */
 .auth-page {
   min-height: 100vh;
   display: grid;
@@ -74,7 +74,7 @@ h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
 }
 .form-error ul { margin: 6px 0 0; padding-left: 18px; }
 
-/* ---- buttons ---- */
+/* buttons */
 button {
   margin-top: 20px;
   padding: 11px 14px;
@@ -96,7 +96,7 @@ button.secondary {
   border: 1px solid var(--border);
 }
 
-/* ---- app shell ---- */
+/* app shell */
 .topbar {
   display: flex;
   justify-content: space-between;
@@ -122,7 +122,7 @@ button.secondary {
 .strong { font-weight: 500; }
 h2 { margin: 0; font-size: 1.1rem; font-weight: 600; }
 
-/* ---- panels & forms ---- */
+/* panels & forms */
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -147,7 +147,7 @@ h2 { margin: 0; font-size: 1.1rem; font-weight: 600; }
 .form-actions button { margin-top: 0; }
 .form-actions button.secondary { padding: 11px 14px; font-size: 1rem; }
 
-/* ---- table ---- */
+/* table */
 .table-wrap {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -161,7 +161,7 @@ tbody tr:last-child td { border-bottom: none; }
 tbody tr:hover { background: var(--row-hover); }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* ---- status badges ---- */
+/* status badges */
 .badge {
   display: inline-block;
   padding: 3px 10px;
@@ -180,7 +180,7 @@ tbody tr:hover { background: var(--row-hover); }
   .badge-archived { background: #2a2e37; color: #8a909a; }
 }
 
-/* ---- empty state ---- */
+/* empty state */
 .empty-state {
   text-align: center;
   padding: 48px 24px;
@@ -196,7 +196,7 @@ tbody tr:hover { background: var(--row-hover); }
   .page { padding: 20px 16px; }
 }
 
-/* ---- campaign detail ---- */
+/* campaign detail */
 .back-link { display: inline-block; margin-bottom: 16px; color: var(--muted); text-decoration: none; font-size: 0.9rem; }
 .back-link:hover { color: var(--text); }
 .row-link { color: var(--text); text-decoration: none; }
@@ -243,4 +243,35 @@ tbody tr:hover { background: var(--row-hover); }
 .hint code {
   font-size: 0.78rem; padding: 2px 6px; border-radius: 4px;
   background: var(--bg); border: 1px solid var(--border);
+}
+
+/* navigation */
+.topbar-left { display: flex; align-items: center; gap: 28px; }
+.nav { display: flex; gap: 4px; }
+.nav-link {
+  padding: 6px 12px; border-radius: 6px;
+  color: var(--muted); text-decoration: none; font-size: 0.95rem;
+}
+.nav-link:hover { color: var(--text); background: var(--row-hover); }
+.nav-link.active { color: var(--text); background: var(--row-hover); font-weight: 500; }
+
+/* leads */
+.row-actions { text-align: right; white-space: nowrap; }
+.row-actions button { margin: 0 0 0 6px; padding: 5px 10px; font-size: 0.85rem; }
+button.danger { background: #c62828; color: #fff; }
+button.link-button {
+  margin: 0; padding: 4px 8px; background: transparent; color: var(--muted);
+  font-size: 0.85rem; font-weight: 400;
+}
+button.link-button:hover { color: var(--danger-text); }
+.table-wrap.is-loading { opacity: 0.55; transition: opacity 0.15s; }
+.pagination {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 16px; font-size: 0.9rem;
+}
+.pagination button { margin: 0; }
+
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+  .topbar-left { gap: 12px; }
 }

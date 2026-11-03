@@ -3,7 +3,6 @@ import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { Location } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
-import { ApiError } from '../api/client';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -15,18 +14,17 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Where ProtectedRoute bounced us from, if anywhere.
   const from = (location.state as { from?: Location } | null)?.from?.pathname ?? '/';
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); // stop the browser's own full-page form submit
+    event.preventDefault(); 
     setError(null);
     setSubmitting(true);
     try {
       await login({ email, password });
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
       setSubmitting(false);
     }

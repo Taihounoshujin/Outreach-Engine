@@ -91,14 +91,6 @@ public class CampaignService {
                 .toList();
     }
 
-    /**
-     * Loads a campaign scoped to the caller in a single query.
-     *
-     * <p>Note the shape: the owner is part of the lookup, not a check applied after
-     * loading. A row belonging to someone else is never materialised at all, so
-     * there is no window in which the wrong object exists in memory waiting for a
-     * guard clause that a future refactor might drop.
-     */
     private Campaign requireOwned(UUID campaignId) {
         return campaigns.findByIdAndOwnerId(campaignId, currentUser.requireId())
                 .orElseThrow(() -> new ResourceNotFoundException("Campaign not found: " + campaignId));

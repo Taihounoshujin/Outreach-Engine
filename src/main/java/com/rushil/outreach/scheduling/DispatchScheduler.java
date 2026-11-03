@@ -28,9 +28,6 @@ public class DispatchScheduler {
                 log.info("Dispatch tick processed {} enrollment(s)", processed);
             }
         } catch (Exception e) {
-            // Never let an exception escape a scheduled method: Spring's default
-            // scheduler silently stops re-running a task that throws, and the failure
-            // is easy to miss until nothing has sent for a day.
             log.error("Dispatch tick failed", e);
         }
     }

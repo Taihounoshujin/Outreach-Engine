@@ -1,9 +1,11 @@
 package com.rushil.outreach.common.exception;
 
+import com.rushil.outreach.common.security.throttle.TooManyLoginAttemptsException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -81,5 +83,19 @@ public class GlobalExceptionHandler {
                 .details(details)
                 .build();
         return new ResponseEntity<>(body, status);
+    }
+
+    @ExceptionHandler(TooManyLoginAttemptsException.class)
+    public ResponseEntity<ApiError> handleTooManyAttempts(TooManyLoginAttemptsException ex,
+                                                          HttpServletRequest req) {
+        long seconds = Math.max(1, ex.getRetryAfter().toSeconds());
+        long minutes = (seconds + 59) / 60;
+        String message = "Too many login attempts. Try again in "
+                + minutes + (minutes == 1 ? " minute." : " minutes.");
+
+        ResponseEntity<ApiError> base = build(HttpStatus.TOO_MANY_REQUESTS, message, req, null);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds))
+                .body(base.getBody());
     }
 }

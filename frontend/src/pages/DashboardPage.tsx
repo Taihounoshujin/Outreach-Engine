@@ -1,6 +1,5 @@
 import { useAuth } from '../auth/useAuth';
 
-/** Placeholder home page — proves the protected route and token work. */
 export function DashboardPage() {
   const { user, logout } = useAuth();
 

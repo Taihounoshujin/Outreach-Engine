@@ -11,12 +11,14 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @OpenAPIDefinition(
         info = @Info(
-                title = "TaskFlow API",
+                title = "Outreach Engine API",
                 version = "1.0",
-                description = "REST API for a Trello-style project management application. "
-                        + "Supports users, workspaces, boards, columns, and cards. "
-                        + "Authentication via JWT — obtain a token from POST /api/auth/login.",
-                contact = @Contact(name = "Rushil", url = "https://github.com/Taihounoshujin/Taskflow-Application")
+                description = "REST API for an automated B2B email outreach platform. "
+                        + "Create campaigns with timed email sequences, add leads, and enroll them; "
+                        + "a background scheduler sends each step on time and stops on unsubscribe. "
+                        + "Authentication via JWT: register or log in at POST /api/auth/login, "
+                        + "then click Authorize and paste the token.",
+                contact = @Contact(name = "Rushil", url = "https://github.com/Taihounoshujin/outreach-engine")
         ),
         security = @SecurityRequirement(name = "bearerAuth")
 )
@@ -25,7 +27,7 @@ import org.springframework.context.annotation.Configuration;
         type = SecuritySchemeType.HTTP,
         scheme = "bearer",
         bearerFormat = "JWT",
-        description = "Paste your JWT here (without the 'Bearer ' prefix — Swagger adds it automatically)"
+        description = "Paste your JWT here (without the 'Bearer ' prefix; Swagger adds it automatically)"
 )
 public class OpenApiConfig {
 }

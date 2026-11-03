@@ -15,9 +15,7 @@ export function CampaignsPage() {
   const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
-    // If this component unmounts (or StrictMode re-runs the effect in dev)
-    // before the request finishes, `ignore` stops a stale response from
-    // overwriting state. Classic race-condition guard for fetch-in-effect.
+
     let ignore = false;
 
     listCampaigns()
@@ -37,8 +35,7 @@ export function CampaignsPage() {
   }, []);
 
   function handleCreated(campaign: CampaignResponse) {
-    // Add it locally instead of refetching the whole list: the server already
-    // returned the saved campaign, so we know exactly what to show.
+
     setCampaigns((current) => [campaign, ...current]);
     setShowForm(false);
   }

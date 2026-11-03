@@ -13,11 +13,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/**
- * Unit tests with a mocked client — no network, no API key. They pin down the
- * behaviour that matters: good output is inserted, and every failure mode
- * degrades to the plain template instead of breaking the send.
- */
 class AnthropicEmailComposerTest {
 
     private AnthropicClient client;
@@ -49,7 +44,6 @@ class AnthropicEmailComposerTest {
         ComposedEmail email = composer.compose(step, lead);
 
         assertThat(email.subject()).isEqualTo("Quick question about Beacon Heating & Air");
-        // Body values are HTML-escaped, so & becomes &amp;
         assertThat(email.htmlBody()).contains("Saw that Beacon Heating &amp; Air serves homeowners");
     }
 

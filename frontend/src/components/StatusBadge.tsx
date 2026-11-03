@@ -7,7 +7,6 @@ const LABELS: Record<CampaignStatus, string> = {
   ARCHIVED: 'Archived',
 };
 
-/** Colour comes from CSS (badge-draft, badge-running, …); text always says the status too. */
 export function StatusBadge({ status }: { status: CampaignStatus }) {
   return <span className={`badge badge-${status.toLowerCase()}`}>{LABELS[status]}</span>;
 }

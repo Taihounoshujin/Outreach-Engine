@@ -1,18 +1,25 @@
-import { Outlet } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 
-/**
- * The frame around every signed-in page: top bar, then whichever page the
- * route matched, rendered where <Outlet /> is. Pages only render their own
- * content, so the top bar exists in exactly one place.
- */
 export function AppLayout() {
   const { user, logout } = useAuth();
+
+  const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-link active' : 'nav-link');
 
   return (
     <div className="app-shell">
       <header className="topbar">
-        <span className="brand">Outreach Engine</span>
+        <div className="topbar-left">
+          <span className="brand">Outreach Engine</span>
+          <nav className="nav">
+            <NavLink to="/campaigns" className={navClass}>
+              Campaigns
+            </NavLink>
+            <NavLink to="/leads" className={navClass}>
+              Leads
+            </NavLink>
+          </nav>
+        </div>
         <div className="topbar-user">
           <span>{user?.displayName ?? user?.email}</span>
           <button className="secondary" onClick={logout}>

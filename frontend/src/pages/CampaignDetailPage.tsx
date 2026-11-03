@@ -13,9 +13,7 @@ export function CampaignDetailPage() {
   const [campaign, setCampaign] = useState<CampaignResponse | null>(null);
   const [steps, setSteps] = useState<SequenceStepResponse[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
-  // Which campaign ID the state above belongs to. "Loading" isn't stored —
-  // it's derived: we're loading whenever the data on hand is for a different
-  // ID than the one in the URL (including on first render, when it's null).
+
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const loading = loadedFor !== id;
 
@@ -26,8 +24,6 @@ export function CampaignDetailPage() {
   useEffect(() => {
     let ignore = false;
 
-    // No setState up here: every state update happens in a callback, after the
-    // requests settle. Both requests run at once instead of one after the other.
     Promise.all([getCampaign(id), listSteps(id)])
       .then(([campaignData, stepData]) => {
         if (ignore) return;
@@ -39,8 +35,7 @@ export function CampaignDetailPage() {
       .catch((err) => {
         if (ignore) return;
         if (err instanceof ApiError && err.status === 404) {
-          // The backend returns 404 for campaigns you don't own as well as ones
-          // that don't exist — on purpose, so it never confirms someone else's ID.
+
           setLoadError('Campaign not found.');
         } else {
           setLoadError(err instanceof ApiError ? err.message : 'Could not load this campaign.');

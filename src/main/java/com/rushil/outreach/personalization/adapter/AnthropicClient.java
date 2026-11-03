@@ -21,7 +21,6 @@ public class AnthropicClient {
 
     public AnthropicClient(AnthropicProperties properties) {
         if (properties.apiKey() == null || properties.apiKey().isBlank()) {
-            // Fail at startup, not on the first send at 3am.
             throw new IllegalStateException(
                     "outreach.personalization.provider=anthropic but ANTHROPIC_API_KEY is not set");
         }
@@ -39,7 +38,6 @@ public class AnthropicClient {
                 .build();
     }
 
-    /** Sends one system prompt + one user message and returns the text reply. */
     public String complete(String systemPrompt, String userMessage) {
         MessagesRequest request = new MessagesRequest(
                 properties.model(),
