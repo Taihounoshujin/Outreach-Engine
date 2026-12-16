@@ -6,6 +6,7 @@ import type { CampaignResponse, SequenceStepResponse } from '../api/types';
 import { AddStepForm } from '../components/AddStepForm';
 import { StatusBadge } from '../components/StatusBadge';
 import { StepCard } from '../components/StepCard';
+import { EnrollmentsSection } from '../components/EnrollmentSection';
 
 export function CampaignDetailPage() {
   const { id = '' } = useParams();
@@ -13,7 +14,7 @@ export function CampaignDetailPage() {
   const [campaign, setCampaign] = useState<CampaignResponse | null>(null);
   const [steps, setSteps] = useState<SequenceStepResponse[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
-
+  
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const loading = loadedFor !== id;
 
@@ -35,7 +36,6 @@ export function CampaignDetailPage() {
       .catch((err) => {
         if (ignore) return;
         if (err instanceof ApiError && err.status === 404) {
-
           setLoadError('Campaign not found.');
         } else {
           setLoadError(err instanceof ApiError ? err.message : 'Could not load this campaign.');
@@ -167,6 +167,12 @@ export function CampaignDetailPage() {
           </ol>
         )}
       </section>
+
+      <EnrollmentsSection
+        campaignId={campaign.id}
+        campaignStatus={campaign.status}
+        stepCount={steps.length}
+      />
     </>
   );
 }

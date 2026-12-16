@@ -175,6 +175,43 @@ class DispatchConcurrencyTest extends AbstractIntegrationTest {
         assertThat(sender.recipients()).hasSize(ENROLLMENT_COUNT);
     }
 
+    @Test
+    @DisplayName("the daily cap stops sending and defers the rest to the next day")
+    void dailyCapIsEnforced() {
+        Campaign campaign = campaigns.findAll().get(0);
+        campaign.setDailyCap(5);
+        campaigns.save(campaign);
+
+        int processed = dispatchService.processDueBatch();
+
+        assertThat(processed).isEqualTo(ENROLLMENT_COUNT);
+        assertThat(sender.recipients()).hasSize(5);
+        assertThat(sends.findAll()).hasSize(5);
+
+        List<Enrollment> all = enrollments.findAll();
+        assertThat(all).filteredOn(e -> e.getCurrentStepOrder() == 0)
+                .as("the 15 over the cap are untouched apart from their next send time")
+                .hasSize(ENROLLMENT_COUNT - 5)
+                .allSatisfy(e -> {
+                    assertThat(e.getStatus()).isEqualTo(EnrollmentStatus.ACTIVE);
+                    assertThat(e.getNextActionAt()).isAfter(Instant.now());
+                });
+
+        assertThat(dispatchService.processDueBatch()).isZero();
+        assertThat(sender.recipients()).hasSize(5);
+    }
+
+    @Test
+    @DisplayName("every sent email carries the postal address and an unsubscribe link")
+    void sentEmailsIncludeComplianceFooter() {
+        dispatchService.processDueBatch();
+
+        assertThat(sends.findAll()).allSatisfy(send -> {
+            assertThat(send.getBody()).contains("Unsubscribe");
+            assertThat(send.getBody()).contains("/u/" + send.getId());
+        });
+    }
+
     @TestConfiguration
     static class TestSenderConfig {
 

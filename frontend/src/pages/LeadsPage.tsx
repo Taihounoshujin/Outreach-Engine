@@ -3,6 +3,7 @@ import { deleteLead, listLeads } from '../api/leads';
 import { ApiError } from '../api/client';
 import type { LeadResponse, Page } from '../api/types';
 import { AddLeadForm } from '../components/AddLeadForm';
+import { ImportLeadsPanel } from '../components/ImportLeadsPanel';
 
 const PAGE_SIZE = 25;
 
@@ -17,6 +18,7 @@ export function LeadsPage() {
   const loading = loadedKey !== requestKey;
 
   const [showForm, setShowForm] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -71,10 +73,19 @@ export function LeadsPage() {
           <h1>Leads</h1>
           <p className="muted">The prospects your campaigns send to.</p>
         </div>
-        {!showForm && <button onClick={() => setShowForm(true)}>Add lead</button>}
+        {!showForm && !showImport && (
+          <div className="header-actions">
+            <button className="secondary" onClick={() => setShowImport(true)}>
+              Import CSV
+            </button>
+            <button onClick={() => setShowForm(true)}>Add lead</button>
+          </div>
+        )}
       </div>
 
       {showForm && <AddLeadForm onCreated={handleCreated} onCancel={() => setShowForm(false)} />}
+
+      {showImport && <ImportLeadsPanel onImported={handleCreated} onClose={() => setShowImport(false)} />}
 
       {actionError && (
         <div className="form-error" role="alert">
@@ -90,11 +101,16 @@ export function LeadsPage() {
 
       {!data && loading && <p className="muted">Loading leads…</p>}
 
-      {data && total === 0 && !showForm && (
+      {data && total === 0 && !showForm && !showImport && (
         <div className="empty-state">
           <h2>No leads yet</h2>
           <p className="muted">Add the businesses you want to reach, then enroll them in a campaign.</p>
-          <button onClick={() => setShowForm(true)}>Add your first lead</button>
+          <div className="empty-actions">
+            <button className="secondary" onClick={() => setShowImport(true)}>
+              Import a CSV
+            </button>
+            <button onClick={() => setShowForm(true)}>Add your first lead</button>
+          </div>
         </div>
       )}
 

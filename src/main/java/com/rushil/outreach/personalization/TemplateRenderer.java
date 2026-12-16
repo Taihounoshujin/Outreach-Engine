@@ -6,18 +6,42 @@ import org.springframework.web.util.HtmlUtils;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 @Component
 public class TemplateRenderer {
 
     public static final String OPENER = "personalized_opener";
 
+    private static final Pattern HAS_BLOCK_HTML = Pattern.compile(
+            "(?i)<\\s*(p|br|div|table|ul|ol|li|h[1-6]|blockquote|hr)\\b");
+    private static final Pattern PARAGRAPH_BREAK = Pattern.compile("\n[ \\t]*\n\\s*");
+    private static final Pattern EMPTY_PARAGRAPH = Pattern.compile("(?i)<p>\\s*</p>");
+
     public String renderSubject(String template, Lead lead, Map<String, String> extra) {
         return fill(template, values(lead, extra), false);
     }
 
     public String renderBody(String template, Lead lead, Map<String, String> extra) {
-        return fill(template, values(lead, extra), true);
+        String html = HAS_BLOCK_HTML.matcher(template).find() ? template : plainTextToHtml(template);
+        String filled = fill(html, values(lead, extra), true);
+
+        return EMPTY_PARAGRAPH.matcher(filled).replaceAll("");
+    }
+
+    static String plainTextToHtml(String text) {
+        String normalized = text.replace("\r\n", "\n").replace('\r', '\n');
+        StringBuilder html = new StringBuilder();
+        for (String paragraph : PARAGRAPH_BREAK.split(normalized.strip())) {
+            String trimmed = paragraph.strip();
+            if (trimmed.isEmpty()) {
+                continue;
+            }
+            html.append("<p>")
+                    .append(HtmlUtils.htmlEscape(trimmed).replace("\n", "<br>"))
+                    .append("</p>");
+        }
+        return html.toString();
     }
 
     private Map<String, String> values(Lead lead, Map<String, String> extra) {

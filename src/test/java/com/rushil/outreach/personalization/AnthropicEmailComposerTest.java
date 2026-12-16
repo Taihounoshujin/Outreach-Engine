@@ -52,8 +52,7 @@ class AnthropicEmailComposerTest {
         when(client.complete(anyString(), anyString())).thenReturn("SKIP");
 
         ComposedEmail email = composer.compose(step, lead);
-
-        assertThat(email.htmlBody()).isEqualTo("<p>Hi Dana,</p><p></p><p>Pitch.</p>");
+        assertThat(email.htmlBody()).isEqualTo("<p>Hi Dana,</p><p>Pitch.</p>");
     }
 
     @Test

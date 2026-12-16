@@ -11,7 +11,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -38,23 +41,38 @@ public class LeadService {
         return mapper.toResponse(leads.save(apply(new Lead(owner, email), request)));
     }
 
+    public static final int MAX_BATCH_SIZE = 500;
+
     @Transactional
     public List<LeadResponse> createBatch(List<CreateLeadRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            return List.of();
+        }
+        if (requests.size() > MAX_BATCH_SIZE) {
+            throw new IllegalArgumentException(
+                    "Too many leads in one request: " + requests.size()
+                            + ". The maximum is " + MAX_BATCH_SIZE + "; split the import into smaller batches.");
+        }
         User owner = currentUser.require();
-        return requests.stream()
-                .map(request -> request.email().trim().toLowerCase())
-                .distinct()
-                .filter(email -> !leads.existsByOwnerIdAndEmail(owner.getId(), email))
-                .map(email -> {
-                    CreateLeadRequest source = requests.stream()
-                            .filter(r -> r.email().trim().equalsIgnoreCase(email))
-                            .findFirst()
-                            .orElseThrow();
-                    Lead lead = apply(new Lead(owner, email), source);
-                    lead.setSource(LeadSource.CSV_IMPORT);
-                    return mapper.toResponse(leads.save(lead));
-                })
-                .toList();
+
+        Map<String, CreateLeadRequest> byEmail = new LinkedHashMap<>();
+        for (CreateLeadRequest request : requests) {
+            if (request == null || request.email() == null || request.email().isBlank()) {
+                continue;
+            }
+            byEmail.putIfAbsent(request.email().trim().toLowerCase(), request);
+        }
+
+        List<LeadResponse> created = new ArrayList<>();
+        for (Map.Entry<String, CreateLeadRequest> entry : byEmail.entrySet()) {
+            if (leads.existsByOwnerIdAndEmail(owner.getId(), entry.getKey())) {
+                continue;
+            }
+            Lead lead = apply(new Lead(owner, entry.getKey()), entry.getValue());
+            lead.setSource(LeadSource.CSV_IMPORT);
+            created.add(mapper.toResponse(leads.save(lead)));
+        }
+        return created;
     }
 
     @Transactional(readOnly = true)

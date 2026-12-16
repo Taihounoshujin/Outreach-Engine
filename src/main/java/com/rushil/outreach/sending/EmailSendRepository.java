@@ -12,4 +12,7 @@ public interface EmailSendRepository extends JpaRepository<EmailSend, UUID> {
     Optional<EmailSend> findByProviderMessageId(String providerMessageId);
 
     long countByEnrollmentCampaignIdAndStatus(UUID campaignId, SendStatus status);
+
+    long countByEnrollmentCampaignIdAndStatusAndSentAtGreaterThanEqual(
+            UUID campaignId, SendStatus status, java.time.Instant since);
 }

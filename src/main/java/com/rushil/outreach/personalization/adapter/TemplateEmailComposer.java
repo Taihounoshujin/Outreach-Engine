@@ -5,6 +5,7 @@ import com.rushil.outreach.lead.Lead;
 import com.rushil.outreach.personalization.TemplateRenderer;
 import com.rushil.outreach.personalization.port.ComposedEmail;
 import com.rushil.outreach.personalization.port.EmailComposer;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +19,9 @@ public class TemplateEmailComposer implements EmailComposer {
 
     public TemplateEmailComposer(TemplateRenderer renderer) {
         this.renderer = renderer;
+        LoggerFactory.getLogger(TemplateEmailComposer.class).info(
+                "Personalization: template only. {{personalized_opener}} will render empty; "
+                        + "set PERSONALIZATION_PROVIDER=anthropic to enable AI openers.");
     }
 
     @Override

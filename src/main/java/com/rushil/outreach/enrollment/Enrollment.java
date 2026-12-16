@@ -17,7 +17,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "enrollment")
-public class Enrollment extends BaseEntity {
+public class
+Enrollment extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "campaign_id", nullable = false, updatable = false)
@@ -71,6 +72,11 @@ public class Enrollment extends BaseEntity {
     public void advanceTo(int stepOrder, Instant nextActionAt) {
         requireActive();
         this.currentStepOrder = stepOrder;
+        this.nextActionAt = nextActionAt;
+    }
+
+    public void deferUntil(Instant nextActionAt) {
+        requireActive();
         this.nextActionAt = nextActionAt;
     }
 

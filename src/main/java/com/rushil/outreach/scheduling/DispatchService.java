@@ -6,6 +6,8 @@ import com.rushil.outreach.enrollment.Enrollment;
 import com.rushil.outreach.enrollment.EnrollmentRepository;
 import com.rushil.outreach.sending.EmailSend;
 import com.rushil.outreach.sending.EmailSendRepository;
+import com.rushil.outreach.sending.SendStatus;
+import com.rushil.outreach.campaign.Campaign;
 import com.rushil.outreach.sending.port.EmailSender;
 import com.rushil.outreach.sending.port.OutboundEmail;
 import com.rushil.outreach.sending.port.SendOutcome;
@@ -18,9 +20,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.HtmlUtils;
 
 import java.time.Duration;
+import java.time.DateTimeException;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,6 +49,9 @@ public class DispatchService {
 
     @Value("${outreach.sending.unsubscribe-base-url}")
     private String unsubscribeBaseUrl;
+
+    @Value("${outreach.sending.physical-address}")
+    private String physicalAddress;
 
     public DispatchService(
             EnrollmentRepository enrollments,
@@ -90,10 +100,19 @@ public class DispatchService {
         var owner = enrollment.getCampaign().getOwner();
         String recipient = enrollment.getLead().getEmail();
 
-        // The compliance gate. Nothing sends without passing through here.
         if (suppression.isSuppressed(owner.getId(), recipient)) {
             recordSkip(enrollment, step, recipient, "recipient suppressed");
             enrollment.markUnsubscribed();
+            return;
+        }
+
+        Campaign campaign = enrollment.getCampaign();
+        ZoneId zone = campaignZone(campaign);
+        LocalDate today = LocalDate.now(zone);
+        long sentToday = sends.countByEnrollmentCampaignIdAndStatusAndSentAtGreaterThanEqual(
+                campaign.getId(), SendStatus.SENT, today.atStartOfDay(zone).toInstant());
+        if (sentToday >= campaign.getDailyCap()) {
+            enrollment.deferUntil(today.plusDays(1).atStartOfDay(zone).toInstant());
             return;
         }
 
@@ -109,16 +128,20 @@ public class DispatchService {
             return;
         }
 
+        String unsubscribeUrl = unsubscribeBaseUrl + "/" + send.getId();
+        String textBody = stripHtml(send.getBody()) + textFooter(unsubscribeUrl);
+        send.appendToBody(htmlFooter(unsubscribeUrl));
+
         SendOutcome result = emailSender.send(new OutboundEmail(
-                enrollment.getCampaign().getFromName(),
-                enrollment.getCampaign().getFromEmail(),
+                campaign.getFromName(),
+                campaign.getFromEmail(),
                 recipient,
                 enrollment.getLead().getContactName(),
                 send.getSubject(),
                 send.getBody(),
-                stripHtml(send.getBody()),
+                textBody,
                 Map.of(
-                        "List-Unsubscribe", "<" + unsubscribeBaseUrl + "/" + send.getId() + ">",
+                        "List-Unsubscribe", "<" + unsubscribeUrl + ">",
                         "List-Unsubscribe-Post", "List-Unsubscribe=One-Click")));
 
         if (result.accepted()) {
@@ -149,7 +172,35 @@ public class DispatchService {
         sends.save(skipped);
     }
 
+    private String htmlFooter(String unsubscribeUrl) {
+        return "<hr style=\"border:none;border-top:1px solid #ddd;margin:24px 0 12px\">"
+                + "<p style=\"font-size:12px;color:#777;line-height:1.5\">"
+                + HtmlUtils.htmlEscape(physicalAddress) + "<br>"
+                + "Don't want these emails? <a href=\"" + HtmlUtils.htmlEscape(unsubscribeUrl)
+                + "\">Unsubscribe</a>.</p>";
+    }
+
+    private String textFooter(String unsubscribeUrl) {
+        return "\n\n--\n" + physicalAddress + "\nUnsubscribe: " + unsubscribeUrl;
+    }
+
+    private static ZoneId campaignZone(Campaign campaign) {
+        try {
+            return ZoneId.of(campaign.getTimeZone());
+        } catch (DateTimeException | NullPointerException e) {
+            return ZoneOffset.UTC;
+        }
+    }
+
     private String stripHtml(String html) {
-        return html.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim();
+        String text = html
+                .replaceAll("(?i)<br\\s*/?>", "\n")
+                .replaceAll("(?i)</p\\s*>", "\n\n")
+                .replaceAll("<[^>]+>", "");
+        text = HtmlUtils.htmlUnescape(text);
+        return text.replaceAll("[ \\t]+", " ")
+                .replaceAll(" *\n *", "\n")
+                .replaceAll("\n{3,}", "\n\n")
+                .strip();
     }
 }

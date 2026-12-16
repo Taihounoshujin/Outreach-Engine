@@ -20,6 +20,8 @@ export interface RegisterRequest {
   password: string;
   displayName: string;
 }
+
+// GlobalExceptionHandler 
 export interface ApiErrorBody {
   timestamp: string;
   status: number;
@@ -28,6 +30,8 @@ export interface ApiErrorBody {
   path: string;
   details?: string[] | null;
 }
+
+// campaigns
 
 export type CampaignStatus = 'DRAFT' | 'RUNNING' | 'PAUSED' | 'ARCHIVED';
 
@@ -50,6 +54,8 @@ export interface CreateCampaignRequest {
   timeZone?: string;
 }
 
+// sequence steps
+
 export interface SequenceStepResponse {
   id: string;
   stepOrder: number;
@@ -64,6 +70,8 @@ export interface CreateSequenceStepRequest {
   subjectTemplate: string;
   bodyTemplate: string;
 }
+
+// leads
 
 export type LeadSource = 'MANUAL' | 'CSV_IMPORT' | 'PLACES_API' | 'ENRICHMENT_API';
 
@@ -89,10 +97,33 @@ export interface CreateLeadRequest {
   city?: string;
   region?: string;
 }
+
 export interface Page<T> {
   content: T[];
   totalElements: number;
   totalPages: number;
   number: number; 
   size: number;
+}
+
+// enrollments
+
+export type EnrollmentStatus =
+  | 'PENDING'
+  | 'ACTIVE'
+  | 'COMPLETED'
+  | 'REPLIED'
+  | 'BOUNCED'
+  | 'UNSUBSCRIBED'
+  | 'FAILED';
+
+export interface EnrollmentResponse {
+  id: string;
+  campaignId: string;
+  leadId: string;
+  leadEmail: string;
+  status: EnrollmentStatus;
+  currentStepOrder: number; 
+  nextActionAt: string | null;
+  endReason: string | null;
 }

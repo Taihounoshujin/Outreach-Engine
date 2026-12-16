@@ -87,15 +87,18 @@ export function AddStepForm({ campaignId, nextStepOrder, onAdded, onCancel }: Pr
       </div>
 
       <div className="field span-2">
-        <label htmlFor="s-body">Body (HTML)</label>
+        <label htmlFor="s-body">Body</label>
         <textarea
           id="s-body"
           rows={8}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="<p>Hi {{contact_name}},</p>"
+          placeholder={'Hi {{contact_name}},\n\n{{personalized_opener}}\n\nI help small {{industry}} businesses in {{city}}…'}
           required
         />
+        <p className="hint">
+          Write plain text: a blank line starts a new paragraph. HTML works too.
+        </p>
         <p className="hint">
           Placeholders:{' '}
           {PLACEHOLDERS.map((p) => (

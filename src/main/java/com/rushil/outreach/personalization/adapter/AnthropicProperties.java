@@ -10,7 +10,7 @@ public record AnthropicProperties(
         String apiKey,
         @DefaultValue("https://api.anthropic.com") String baseUrl,
         @DefaultValue("claude-haiku-5-5") String model,
-        @DefaultValue("200") int maxTokens,
+        @DefaultValue("1024") int maxTokens,
         @DefaultValue("5s") Duration connectTimeout,
         @DefaultValue("20s") Duration readTimeout) {
 }

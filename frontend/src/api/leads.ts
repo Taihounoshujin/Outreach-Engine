@@ -20,3 +20,12 @@ export function createLead(request: CreateLeadRequest): Promise<LeadResponse> {
 export function deleteLead(id: string): Promise<void> {
   return apiFetch<void>(`/api/leads/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
+
+export const MAX_BATCH_SIZE = 500;
+
+export function createLeadsBatch(requests: CreateLeadRequest[]): Promise<LeadResponse[]> {
+  return apiFetch<LeadResponse[]>('/api/leads/batch', {
+    method: 'POST',
+    body: JSON.stringify(requests),
+  });
+}

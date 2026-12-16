@@ -12,10 +12,11 @@ Built for small businesses that don't have a sales team to do outbound prospecti
 - **Compliance built in.** Every email carries a one-click unsubscribe link (RFC 8058). Opt-outs are permanent and checked before every send.
 - **Multi-tenant.** Each user sees only their own campaigns, leads, and enrollments, enforced at the query level.
 - **Local email capture.** Runs against MailHog, so no real email ever leaves your machine.
+
 ## Tech stack
 
 Java 17 · Spring Boot 3 · Spring Security (JWT) · Spring Data JPA / Hibernate · PostgreSQL 16 · Flyway · Docker Compose · Testcontainers · Swagger / OpenAPI
- 
+
 ---
 
 ## Quickstart
@@ -25,7 +26,8 @@ Java 17 · Spring Boot 3 · Spring Security (JWT) · Spring Data JPA / Hibernate
 - Java 17+
 - Docker Desktop, **running**
 - Git
-  No Maven install needed; the repo includes the Maven wrapper.
+
+No Maven install needed; the repo includes the Maven wrapper.
 
 ### 1. Clone
 
@@ -70,7 +72,7 @@ $env:JWT_SECRET = [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random
 The schema is created automatically on first startup.
 
 **Want sample data?** Add `-Dspring-boot.run.profiles=dev`. This seeds a campaign, a lead, and an active enrollment, and the first email lands in MailHog about 10 seconds after startup.
- 
+
 ---
 
 ## Try it in Swagger
@@ -78,29 +80,30 @@ The schema is created automatically on first startup.
 Open http://localhost:8080/swagger-ui.html.
 
 1. **Register** with `POST /api/auth/register`, then **log in** with `POST /api/auth/login` and copy the token.
-2. Click **Authorize** and paste `Bearer <your-token>`.
+2. Click **Authorize** and paste the token on its own. Swagger adds the `Bearer ` prefix for you.
 3. **Create a campaign** with `POST /api/campaigns`:
-```json
+   ```json
    { "name": "Columbia HVAC", "fromName": "Your Name", "fromEmail": "you@localhost", "dailyCap": 40 }
-```
+   ```
 4. **Add sequence steps** with `POST /api/campaigns/{id}/steps`:
-```json
+   ```json
    {
      "stepOrder": 1,
      "delayDays": 0,
      "subjectTemplate": "Quick question about {{company_name}}",
      "bodyTemplate": "<p>Hi {{contact_name}}, saw you're in {{industry}} around {{city}}.</p>"
    }
-```
-Available placeholders: `{{contact_name}}`, `{{company_name}}`, `{{industry}}`, `{{city}}`.
+   ```
+   Available placeholders: `{{contact_name}}`, `{{company_name}}`, `{{industry}}`, `{{city}}`.
 5. **Start the campaign** with `POST /api/campaigns/{id}/start`.
 6. **Add a lead** with `POST /api/leads`.
 7. **Enroll it** with `POST /api/campaigns/{id}/enrollments`:
-```json
+   ```json
    { "leadIds": ["<lead-id>"] }
-```
+   ```
 8. **Watch MailHog.** Within a minute the personalized email appears at http://localhost:8025.
 9. **Unsubscribe.** Open the `List-Unsubscribe` link from the email's headers, then call `GET /api/campaigns/{id}/enrollments`. The enrollment now reads `UNSUBSCRIBED`.
+
 ---
 
 ## Running tests
@@ -145,6 +148,6 @@ src/main/java/com/rushil/outreach/
 
 ## Status
 
-Working: auth, campaigns, sequences, leads, enrollment, scheduled sending, and unsubscribe.
+Working: auth with login throttling, campaigns, sequences, leads, enrollment, scheduled sending with pause and a per-campaign daily cap, LLM-written openers (optional), a CAN-SPAM footer on every email, and confirm-to-unsubscribe plus RFC 8058 one-click.
 
-Planned: bounce and reply webhooks, campaign pause enforcement in the dispatcher, a physical address footer, and LLM-assisted personalization.
+Planned: bounce and reply webhooks, CSV import in the UI.

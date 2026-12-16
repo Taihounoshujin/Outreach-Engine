@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.util.Map;
 import java.util.Optional;
@@ -48,6 +49,7 @@ public class AnthropicEmailComposer implements EmailComposer {
         this.client = client;
         this.renderer = renderer;
         this.sanitizer = sanitizer;
+        log.info("Personalization: AI openers enabled via the Anthropic API");
     }
 
     @Override
@@ -61,17 +63,36 @@ public class AnthropicEmailComposer implements EmailComposer {
     }
 
     private Optional<String> generateOpener(Lead lead) {
+        String raw;
         try {
-            String raw = client.complete(SYSTEM_PROMPT, prospectDetails(lead));
-            Optional<String> cleaned = sanitizer.clean(raw);
-            if (cleaned.isEmpty()) {
-                log.info("Opener rejected or skipped for lead {}; using plain template", lead.getId());
-            }
-            return cleaned;
+            raw = client.complete(SYSTEM_PROMPT, prospectDetails(lead));
+        } catch (RestClientResponseException e) {
+            log.warn("Opener API call failed for lead {}: HTTP {} {}",
+                    lead.getId(), e.getStatusCode().value(), e.getResponseBodyAsString());
+            return Optional.empty();
         } catch (Exception e) {
-            log.warn("Opener generation failed for lead {}: {}", lead.getId(), e.getMessage());
+            // Timeouts, DNS, connection refused. Never block a send on the model.
+            log.warn("Opener API call failed for lead {}: {}", lead.getId(), e.toString());
             return Optional.empty();
         }
+
+        if (raw != null && raw.strip().equalsIgnoreCase("SKIP")) {
+            log.info("Opener skipped for lead {}: model judged the details too thin "
+                    + "(add industry, city or website to the lead)", lead.getId());
+            return Optional.empty();
+        }
+        Optional<String> cleaned = sanitizer.clean(raw);
+        if (cleaned.isEmpty()) {
+            log.warn("Opener rejected by sanitizer for lead {}: {}", lead.getId(), truncate(raw));
+        } else {
+            log.debug("Opener generated for lead {}", lead.getId());
+        }
+        return cleaned;
+    }
+
+    private static String truncate(String text) {
+        if (text == null) return "null";
+        return text.length() <= 200 ? text : text.substring(0, 200) + "…";
     }
 
     static String prospectDetails(Lead lead) {

@@ -82,6 +82,10 @@ public class EmailSend extends CreatedEntity {
         this.failureReason = reason;
     }
 
+    public void appendToBody(String html) {
+        this.body = this.body + html;
+    }
+
     public Enrollment getEnrollment() {
         return enrollment;
     }

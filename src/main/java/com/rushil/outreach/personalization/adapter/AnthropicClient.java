@@ -55,11 +55,20 @@ public class AnthropicClient {
         if (response == null || response.content() == null) {
             throw new IllegalStateException("Empty response from Anthropic API");
         }
-        return response.content().stream()
-                .filter(block -> "text".equals(block.type()))
+
+        String text = response.content().stream()
+                .filter(block -> "text".equals(block.type()) && block.text() != null)
                 .map(ContentBlock::text)
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("No text block in Anthropic response"));
+                .reduce("", String::concat)
+                .strip();
+
+        if ("max_tokens".equals(response.stopReason()) || text.isEmpty()) {
+            throw new IllegalStateException(
+                    "No usable text in Anthropic response (stop_reason=" + response.stopReason()
+                            + ", blocks=" + response.content().stream().map(ContentBlock::type).toList()
+                            + ", max_tokens=" + properties.maxTokens() + ")");
+        }
+        return text;
     }
 
     record MessagesRequest(
